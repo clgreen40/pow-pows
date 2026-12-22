@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pow Pows</title>
+<meta name="theme-color" content="#e5322d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pow Pows">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%23e5322d'/%3E%3Cg stroke='%23fff' stroke-width='9' stroke-linecap='round'%3E%3Cpath d='M25 20v60M42 20v60M58 20v60M75 20v60M12 72L88 28'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#141414);--ink:light-dark(#161616,#f3f3f3);--soft:light-dark(#f4f1ec,#1f1f1f);--line:light-dark(#e4ded5,#333);--mut:light-dark(#5c5c5c,#a8a8a8);--red:#e5322d;--yel:#ffd23f;--grn:light-dark(#1f7a3d,#5fd38a)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Bangers,Impact,sans-serif;font-weight:400;letter-spacing:.02em;line-height:1.05;margin:0}
+.wrap{max-width:1000px;margin:0 auto;padding:0 18px}
+button,select,textarea,input{font:inherit;font-size:16px}
+button{min-height:44px;border-radius:10px;border:0;padding:0 18px;font-weight:700;cursor:pointer}
+button:focus-visible,select:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.muted{color:var(--mut);font-size:14px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+header{background:var(--red);color:#fff;padding:28px 0 30px}
+header .wrap{display:flex;flex-wrap:wrap;gap:18px;align-items:center;justify-content:space-between}
+header h1{font-size:clamp(48px,11vw,84px);text-shadow:4px 4px 0 #161616}
+header p{margin:4px 0 0;font-weight:600}
+.stat{background:#161616;color:var(--yel);border-radius:14px;padding:10px 18px;text-align:center}
+.stat b{display:block;font:400 44px/1 Bangers,Impact,sans-serif}
+.stat span{font-size:13px;color:#fff}
+.bar{display:flex;gap:10px;flex-wrap:wrap;width:100%}
+.bar button{background:var(--yel);color:#161616}
+.bar button.ghost{background:transparent;color:#fff;border:2px solid #fff}
+#role{font-size:13px;background:rgba(0,0,0,.22);padding:4px 10px;border-radius:99px}
+
+section{padding:28px 0}
+section h2{font-size:36px;margin-bottom:12px}
+#board{display:grid;gap:10px}
+.row{background:var(--soft);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.row>button{all:unset;box-sizing:border-box;display:grid;grid-template-columns:2.2em minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;padding:12px 16px;cursor:pointer;min-height:64px}
+.row>button:focus-visible{outline:3px solid var(--yel);outline-offset:-3px}
+.rank{font:400 26px/1 Bangers,Impact,sans-serif;color:var(--mut)}
+.row.top .rank{color:var(--red)}
+.nm{font-weight:800;font-size:18px;overflow-wrap:anywhere}
+.marks{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px;min-height:24px}
+.marks svg{width:30px;height:24px;color:var(--ink)}
+.cnt{font:400 40px/1 Bangers,Impact,sans-serif;color:var(--red);min-width:1.4em;text-align:right}
+.hist{display:none;border-top:1px solid var(--line);padding:10px 16px 14px}
+.row.open .hist{display:block}
+.hist ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.hist li{display:flex;gap:10px;justify-content:space-between;align-items:flex-start;font-size:15px}
+.hist li small{color:var(--mut);white-space:nowrap}
+.x{background:transparent;color:var(--red);border:1px solid var(--red);min-height:36px;padding:0 10px;font-size:13px}
+.empty{padding:22px;border:2px dashed var(--line);border-radius:14px;text-align:center;color:var(--mut)}
+
+.card{background:var(--soft);border:1px solid var(--line);border-radius:16px;padding:18px}
+label{display:block;font-weight:700;margin:12px 0 6px}
+select,textarea,input{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+textarea{min-height:90px;resize:vertical}
+.go{background:var(--red);color:#fff;margin-top:14px}
+.msg{margin-top:10px;font-weight:600;min-height:1.4em}
+.msg.ok{color:var(--grn)}.msg.bad{color:var(--red)}
+#reqSec{background:var(--yel);color:#161616}
+#reqSec .card{background:#fff;color:#161616;border-color:#161616}
+#reqSec select,#reqSec textarea,#reqSec input{background:#fff;color:#161616;border-color:#bbb}
+
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.pend{display:grid;gap:10px}
+.pend .card{display:grid;gap:8px}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.ok{background:var(--grn);color:#fff}
+.no{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.badge{background:var(--red);color:#fff;border-radius:99px;padding:0 10px;font:600 14px/26px Inter,sans-serif;vertical-align:middle;margin-left:6px}
+.team{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:6px}
+.team li{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.inl{display:flex;gap:8px;margin-top:6px}
+.inl input{flex:1}
+
+#qrSec{background:#161616;color:#fff}
+#qrSec .wrap{display:flex;flex-wrap:wrap;gap:24px;align-items:center}
+#qr{background:#fff;padding:14px;border-radius:14px;width:220px;height:220px}
+#qr img,#qr canvas{width:100%!important;height:100%!important}
+#qrSec a{color:var(--yel);font-weight:700}
+footer{padding:18px 0 34px}
+footer button{background:transparent;color:var(--mut);border:1px solid var(--line);font-size:14px}
+#loginDlg{border:0;border-radius:16px;padding:0;max-width:min(92vw,380px);width:100%;background:var(--bg);color:var(--ink)}
+#loginDlg::backdrop{background:rgba(0,0,0,.55)}
+#setup{background:var(--yel);color:#161616;padding:16px 0;font-weight:600}
+</style>
+</head>
+<body>
+
+<div id="setup" hidden><div class="wrap">Setup isn't finished: paste your Firebase settings into index.html (see the README).</div></div>
+
+<header>
+  <div class="wrap">
+    <div>
+      <h1>Pow Pows!</h1>
+      <p>The official team tally board. <span id="role">Loading…</span></p>
+    </div>
+    <div class="stat"><b id="total">–</b><span>pow pows given</span></div>
+    <div class="bar">
+      <button id="goReq" type="button">Request a pow pow</button>
+      <button class="ghost" id="goQr" type="button">Show QR code</button>
+    </div>
+  </div>
+</header>
+
+<section>
+  <div class="wrap">
+    <h2>Leaderboard</h2>
+    <div id="board"><div class="empty">Loading the board…</div></div>
+  </div>
+</section>
+
+<section id="reqSec">
+  <div class="wrap">
+    <h2>Request a pow pow</h2>
+    <form class="card" id="reqForm">
+      <label for="reqWho">Who did it?</label>
+      <select id="reqWho" required><option value="">Pick a teammate</option></select>
+      <label for="reqWhy">What happened?</label>
+      <textarea id="reqWhy" required maxlength="280" placeholder="e.g. Left the stockroom a mess after the shipment"></textarea>
+      <label for="reqFrom">Your name <span style="font-weight:400">(optional)</span></label>
+      <input id="reqFrom" maxlength="40" autocomplete="given-name">
+      <button class="go" type="submit">Send request</button>
+      <div class="msg" id="reqMsg"></div>
+      <p class="muted" style="color:#555;margin:6px 0 0">An admin reviews every request before it counts.</p>
+    </form>
+  </div>
+</section>
+
+<section id="admin" hidden>
+  <div class="wrap">
+    <h2>Admin desk <span class="badge" id="pendN">0</span></h2>
+    <div class="grid2">
+      <div>
+        <h3 style="margin:0 0 8px">Pending requests</h3>
+        <div class="pend" id="pend"><div class="empty">No requests waiting.</div></div>
+      </div>
+      <div style="display:grid;gap:16px;align-content:start">
+        <form class="card" id="giveForm">
+          <h3 style="margin:0">Give a pow pow</h3>
+          <label for="giveWho">Teammate</label>
+          <select id="giveWho" required><option value="">Pick a teammate</option></select>
+          <label for="giveWhy">Reason</label>
+          <textarea id="giveWhy" required maxlength="280"></textarea>
+          <button class="go" type="submit">Pow!</button>
+          <div class="msg" id="giveMsg"></div>
+        </form>
+        <form class="card" id="teamForm">
+          <h3 style="margin:0">Team roster</h3>
+          <div class="inl"><input id="newName" maxlength="40" placeholder="Add a name" aria-label="New teammate name" required><button class="go" style="margin:0" type="submit">Add</button></div>
+          <ul class="team" id="team"></ul>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="qrSec">
+  <div class="wrap">
+    <div id="qr" aria-label="QR code linking to this board"></div>
+    <div>
+      <h2 style="color:var(--yel)">Scan to see the board</h2>
+      <p>Point a phone camera here to open Pow Pows. No account needed to look or to send a request.</p>
+      <a id="qrDl" href="#" download="Pow-Pows-QR.png">Download QR code</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap" style="display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap">
+    <span class="muted" id="toast"></span>
+    <button id="adminBtn" type="button">Admin sign in</button>
+  </div>
+</footer>
+
+<dialog id="loginDlg">
+  <form class="card" id="loginForm" style="border:0">
+    <h2 style="font-size:32px">Admin sign in</h2>
+    <label for="email">Email</label>
+    <input id="email" type="email" autocomplete="username" required>
+    <label for="pw">Password</label>
+    <input id="pw" type="password" autocomplete="current-password" required>
+    <div class="acts"><button class="go" type="submit">Sign in</button><button class="no" style="margin-top:14px" type="button" id="loginX">Cancel</button></div>
+    <div class="msg" id="loginMsg"></div>
+  </form>
+</dialog>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script type="module">
+// ============ PASTE YOUR FIREBASE SETTINGS HERE ============
+const firebaseConfig = {
+  apiKey: "AIzaSyCbUXw_qdfayY3cPhK3jH0p0C6Mm2AN1wM",
+  authDomain: "pow-pow-list.firebaseapp.com",
+  projectId: "pow-pow-list",
+  storageBucket: "pow-pow-list.firebasestorage.app",
+  messagingSenderId: "978909764049",
+  appId: "1:978909764049:web:9d2be4e873b76621f1e8f0"
+};
+// ===========================================================
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ms = t => t?.toMillis ? t.toMillis() : Date.now();
+const when = t => new Date(ms(t)).toLocaleDateString(undefined, {month:'short', day:'numeric'});
+const flash = (el, text, ok) => { el.textContent = text; el.className = 'msg ' + (ok ? 'ok' : 'bad'); setTimeout(() => { if (el.textContent === text) el.textContent = ''; }, 4000); };
+
+// QR code for this page's own address
+try {
+  const url = location.origin + location.pathname;
+  new QRCode($('qr'), {text: url, width: 600, height: 600, colorDark: '#161616', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M});
+  setTimeout(() => { const c = $('qr').querySelector('canvas'); if (c) $('qrDl').href = c.toDataURL('image/png'); }, 300);
+} catch { $('qr').textContent = 'QR code unavailable'; }
+
+$('goReq').onclick = () => $('reqSec').scrollIntoView({behavior: 'smooth'});
+$('goQr').onclick = () => $('qrSec').scrollIntoView({behavior: 'smooth'});
+
+if (String(firebaseConfig.apiKey).includes('PASTE_HERE')) {
+  $('setup').hidden = false;
+  $('role').textContent = 'Not connected';
+  $('board').innerHTML = '<div class="empty">Connect Firebase to start the board.</div>';
+} else {
+  start();
+}
+
+async function start(){
+  const V = '10.12.2';
+  const {initializeApp} = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-app.js`);
+  const fs = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-firestore.js`);
+  const au = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-auth.js`);
+  const app = initializeApp(firebaseConfig);
+  const db = fs.getFirestore(app);
+  const auth = au.getAuth(app);
+  const {collection, doc, addDoc, deleteDoc, onSnapshot, serverTimestamp, writeBatch, getDoc} = fs;
+
+  let people = [], tallies = [], requests = [], admin = false, unsubReq = null;
+  const open = new Set();
+  const nameOf = id => people.find(p => p.id === id)?.name || 'Former teammate';
+
+  function marks(n){
+    let out = '';
+    for (let g = 0; g < Math.ceil(n / 5); g++){
+      const k = Math.min(5, n - g * 5);
+      let s = '';
+      for (let i = 0; i < Math.min(k, 4); i++) s += `<line x1="${4 + i*7}" y1="3" x2="${4 + i*7}" y2="21"/>`;
+      if (k === 5) s += '<line x1="1" y1="18" x2="27" y2="6"/>';
+      out += `<svg viewBox="0 0 30 24" aria-hidden="true"><g stroke="currentColor" stroke-width="2.6" stroke-linecap="round">${s}</g></svg>`;
+    }
+    return out;
+  }
+
+  function render(){
+    const counts = {};
+    tallies.forEach(t => counts[t.personId] = (counts[t.personId] || 0) + 1);
+    $('total').textContent = tallies.length;
+    const list = people.map(p => ({...p, n: counts[p.id] || 0})).sort((a, b) => b.n - a.n || a.name.localeCompare(b.name));
+    const max = list[0]?.n || 0;
+    $('board').innerHTML = list.length ? list.map((p, i) => {
+      const hist = tallies.filter(t => t.personId === p.id).sort((a, b) => ms(b.at) - ms(a.at));
+      return `<div class="row${p.n && p.n === max ? ' top' : ''}${open.has(p.id) ? ' open' : ''}" data-id="${esc(p.id)}">
+        <button type="button" aria-expanded="${open.has(p.id)}"><span class="rank">${i + 1}</span>
+          <span><span class="nm">${esc(p.name)}</span><span class="marks">${marks(p.n) || '<span class="muted">Clean record</span>'}</span></span>
+          <span class="cnt">${p.n}</span></button>
+        <div class="hist">${hist.length ? '<ul>' + hist.map(t => `<li><span>${esc(t.reason)}</span><span style="display:flex;gap:8px;align-items:center"><small>${esc(when(t.at))}</small>${admin ? `<button class="x" data-del="${esc(t.id)}" type="button">Remove</button>` : ''}</span></li>`).join('') + '</ul>' : '<span class="muted">No pow pows yet.</span>'}</div>
+      </div>`;
+    }).join('') : `<div class="empty">${admin ? 'Add your team in the roster below to get started.' : 'No one on the board yet.'}</div>`;
+
+    const opts = '<option value="">Pick a teammate</option>' + [...people].sort((a, b) => a.name.localeCompare(b.name)).map(p => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('');
+    for (const s of [$('reqWho'), $('giveWho')]){ const v = s.value; s.innerHTML = opts; s.value = v; }
+
+    if (admin){
+      const pend = [...requests].sort((a, b) => ms(a.at) - ms(b.at));
+      $('pendN').textContent = pend.length;
+      $('pend').innerHTML = pend.length ? pend.map(r => `<div class="card"><b>${esc(nameOf(r.personId))}</b><span>${esc(r.reason)}</span><small class="muted">${r.from ? 'From ' + esc(r.from) + ' · ' : ''}${esc(when(r.at))}</small>
+        <div class="acts"><button class="ok" data-ok="${esc(r.id)}" type="button">Approve</button><button class="no" data-no="${esc(r.id)}" type="button">Deny</button></div></div>`).join('') : '<div class="empty">No requests waiting.</div>';
+      $('team').innerHTML = [...people].sort((a, b) => a.name.localeCompare(b.name)).map(p => `<li><span>${esc(p.name)}</span><button class="no" data-rm="${esc(p.id)}" type="button">Remove</button></li>`).join('');
+    }
+  }
+
+  const map = s => s.docs.map(d => ({id: d.id, ...d.data()}));
+  const timer = setTimeout(() => { if (!people.length) $('board').innerHTML = '<div class="empty">Taking a while to load. Check your connection.</div>'; }, 10000);
+  onSnapshot(collection(db, 'people'), s => { clearTimeout(timer); people = map(s); render(); }, () => { clearTimeout(timer); $('board').innerHTML = '<div class="empty">Could not load the board.</div>'; });
+  onSnapshot(collection(db, 'tallies'), s => { tallies = map(s); render(); });
+
+  // admin state
+  au.onAuthStateChanged(auth, async u => {
+    admin = false;
+    if (u){ try { admin = (await getDoc(doc(db, 'admins', u.uid))).exists(); } catch {} }
+    $('role').textContent = admin ? 'You are an admin' : (u ? 'Signed in (not an admin)' : 'Viewer');
+    $('admin').hidden = !admin;
+    $('adminBtn').textContent = u ? 'Sign out' : 'Admin sign in';
+    unsubReq?.(); unsubReq = null; requests = [];
+    if (admin) unsubReq = onSnapshot(collection(db, 'requests'), s => { requests = map(s); render(); });
+    render();
+  });
+
+  $('adminBtn').onclick = () => auth.currentUser ? au.signOut(auth) : $('loginDlg').showModal();
+  $('loginX').onclick = () => $('loginDlg').close();
+  $('loginForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    try { await au.signInWithEmailAndPassword(auth, $('email').value.trim(), $('pw').value); $('pw').value = ''; $('loginDlg').close(); }
+    catch { flash($('loginMsg'), 'Wrong email or password.'); }
+  });
+
+  $('reqForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const personId = $('reqWho').value, reason = $('reqWhy').value.trim(), from = $('reqFrom').value.trim();
+    if (!personId || !reason) return flash($('reqMsg'), 'Pick a teammate and add a reason.');
+    const data = {personId, reason, at: serverTimestamp()};
+    if (from) data.from = from;
+    try { await addDoc(collection(db, 'requests'), data); e.target.reset(); flash($('reqMsg'), 'Request sent! An admin will review it.', true); }
+    catch { flash($('reqMsg'), 'Could not send. Try again.'); }
+  });
+
+  $('giveForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const personId = $('giveWho').value, reason = $('giveWhy').value.trim();
+    if (!personId || !reason) return;
+    try { await addDoc(collection(db, 'tallies'), {personId, reason, at: serverTimestamp()}); e.target.reset(); flash($('giveMsg'), 'Pow! Added.', true); }
+    catch { flash($('giveMsg'), 'Could not add it.'); }
+  });
+
+  $('teamForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const name = $('newName').value.trim();
+    if (!name) return;
+    if (people.some(p => p.name.toLowerCase() === name.toLowerCase())) return ($('newName').value = '');
+    try { await addDoc(collection(db, 'people'), {name, at: serverTimestamp()}); $('newName').value = ''; }
+    catch { $('toast').textContent = 'Could not add that name.'; }
+  });
+
+  $('board').addEventListener('click', async e => {
+    const del = e.target.closest('[data-del]');
+    if (del){
+      if (!del.dataset.armed){ del.dataset.armed = 1; del.textContent = 'Sure?'; return; }
+      try { await deleteDoc(doc(db, 'tallies', del.dataset.del)); } catch { $('toast').textContent = 'Could not remove that pow pow.'; }
+      return;
+    }
+    const row = e.target.closest('.row');
+    if (row && e.target.closest('.row>button')){ const id = row.dataset.id; open.has(id) ? open.delete(id) : open.add(id); render(); }
+  });
+
+  $('admin').addEventListener('click', async e => {
+    const b = e.target.closest('button[data-ok],button[data-no],button[data-rm]');
+    if (!b) return;
+    if (b.dataset.rm && !b.dataset.armed){ b.dataset.armed = 1; b.textContent = 'Sure?'; return; }
+    b.disabled = true;
+    try {
+      if (b.dataset.ok){
+        const r = requests.find(x => x.id === b.dataset.ok);
+        if (r){
+          const batch = writeBatch(db);
+          const t = {personId: r.personId, reason: r.reason, at: serverTimestamp()};
+          if (r.from) t.requestedBy = r.from;
+          batch.set(doc(collection(db, 'tallies')), t);
+          batch.delete(doc(db, 'requests', r.id));
+          await batch.commit();
+        }
+      } else if (b.dataset.no){
+        await deleteDoc(doc(db, 'requests', b.dataset.no));
+      } else {
+        await deleteDoc(doc(db, 'people', b.dataset.rm));
+      }
+    } catch { b.disabled = false; $('toast').textContent = 'That action did not go through. Try again.'; }
+  });
+}
+</script>
+</body>
+</html>
